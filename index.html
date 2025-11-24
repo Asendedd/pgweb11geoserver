@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Leaflet Map</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        #map {
+            height: 100vh;
+        }
+    </style>
+</head>
+<body>
+
+<div id="map"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-geoserver-request@1.2.0/src/L.Geoserver.js"></script>
+<script>
+    // --- PENGATURAN PETA DASAR ---
+    var map = L.map("map").setView([-7.677567, 110.406899], 12);
+
+    var osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: 
+            'copy: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+    });
+
+    osm.addTo(map);
+
+    // 1. LAPISAN BATAS ADMINISTRASI (MENGGUNAKAN pgweb2:ADMINISTRASIDESA_AR_25K)
+    var wmsLayer1 = L.Geoserver.wms("http://localhost:8080/geoserver/wms", {
+        // Nama layer disesuaikan: pgweb2:ADMINISTRASIDESA_AR_25K
+        layers: "pgweb2:ADMINISTRASIDESA_AR_25K", 
+        transparent: true,
+    });
+    wmsLayer1.addTo(map);
+
+    // 2. LAPISAN PENDUDUK SLEMAN (MENGGUNAKAN pgweb2:slemans)
+    var wmsLayer3 = L.Geoserver.wms("http://localhost:8080/geoserver/wms", {
+        // Nama layer disesuaikan: pgweb2:slemans
+        layers: "pgweb2:slemans", 
+        transparent: true,
+    });
+    wmsLayer3.addTo(map); // Add Penduduk Sleman layer to map by default
+
+    // Markers for Minggir
+    var minggirMarker = L.layerGroup([
+        L.marker([-7.7835, 110.3080]).bindPopup("Minggir")
+    ]);
+
+    // Markers for Seyegan
+    var seyeganMarker = L.layerGroup([
+        L.marker([-7.7465, 110.3125]).bindPopup("Seyegan")
+    ]);
+
+    // Markers for Gamping
+    var gampingMarker = L.layerGroup([
+        L.marker([-7.7335, 110.2925]).bindPopup("Gamping")
+    ]);
+
+    // Markers for Godean
+    var godeanMarker = L.layerGroup([
+        L.marker([-7.7415, 110.2725]).bindPopup("Godean")
+    ]);
+
+    // --- LEGENDA (LAYERS LIST) ---
+    var layerLegend = L.Geoserver.legend("http://localhost:8080/geoserver/wms", {
+        // Nama layer disesuaikan: pgweb2:ADMINISTRASIDESA_AR_25K
+        layers: "pgweb2:ADMINISTRASIDESA_AR_25K",
+    });
+    layerLegend.addTo(map);
+
+    // --- KONTROL LAPISAN (LAYER CONTROL) ---
+    var baseMaps = {
+        "OpenStreetMap": osm
+    };
+
+    var overlayMaps = {
+        "Batas Administrasi Desa (Yogya)": wmsLayer1,
+        "Penduduk Sleman": wmsLayer3,
+        "Minggir": minggirMarker,
+        "Seyegan": seyeganMarker,
+        "Gamping": gampingMarker,
+        "Godean": godeanMarker
+    };
+
+    L.control.layers(baseMaps, overlayMaps).addTo(map);
+
+    // Add marker layers to map by default if desired
+    minggirMarker.addTo(map);
+    seyeganMarker.addTo(map);
+    gampingMarker.addTo(map);
+    godeanMarker.addTo(map);
+</script>
+
+</body>
+</html>
